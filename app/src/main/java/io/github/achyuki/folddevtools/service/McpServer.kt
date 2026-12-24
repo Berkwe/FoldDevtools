@@ -24,6 +24,7 @@ class McpServer(private val host: String, private val port: Int, private val dev
     }
     fun stop() { job?.cancel(); job = null }
     private suspend fun handle(socket: Socket) { socket.use { s ->
+        if (s.localPort != port) return@use
         val r = BufferedReader(InputStreamReader(s.getInputStream()))
         val headers = mutableMapOf<String, String>()
         var line: String?

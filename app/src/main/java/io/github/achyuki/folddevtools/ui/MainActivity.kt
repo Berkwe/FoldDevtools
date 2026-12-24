@@ -25,6 +25,7 @@ import io.github.achyuki.folddevtools.ui.screen.PageScreen
 import io.github.achyuki.folddevtools.ui.screen.Screen
 import io.github.achyuki.folddevtools.ui.screen.SettingScreen
 import io.github.achyuki.folddevtools.ui.theme.AppTheme
+import io.github.achyuki.folddevtools.service.McpRuntime
 
 class MainActivity : ComponentActivity() {
 
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        runCatching { McpRuntime.restart() }
         setContent {
             AppTheme {
                 val navController = rememberNavController()
