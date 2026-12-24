@@ -53,17 +53,18 @@ android {
         }
     }
 
+    val hasSigningFile = rootProject.file("signing.properties").exists()
     buildTypes {
         release {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs["signing"]
+            if (hasSigningFile) signingConfig = signingConfigs["signing"]
         }
         debug {
             isMinifyEnabled = false
-            signingConfig = signingConfigs["signing"]
+            if (hasSigningFile) signingConfig = signingConfigs["signing"]
         }
     }
     compileOptions {
