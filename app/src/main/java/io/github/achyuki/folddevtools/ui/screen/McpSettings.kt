@@ -1,44 +1,45 @@
 package io.github.achyuki.folddevtools.ui.screen
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.achyuki.folddevtools.preferences
-import me.zhanghai.compose.preference.*
 
 @Composable
 fun McpSettingsContent() {
-    val enabled = preferences.getBoolean("mcpEnabled", false)
-    val port = preferences.getInt("mcpPort", 8765)
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Card(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth()) {
-            ListItem(
-                headlineContent = { Text("Çalışma durumu") },
-                supportingContent = { Text(if (enabled) "Etkin · localhost:$port üzerinde hazır" else "Devre dışı · MCP server çalışmıyor") },
-                leadingContent = { Icon(Icons.Outlined.Hub, contentDescription = null) }
-            )
-        }
-        switchPreference(
-            key = "mcpEnabled",
-            defaultValue = false,
-            title = { Text("MCP server") },
-            icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
-            summary = { Text(if (it) "Expose DevTools tools to a local MCP client" else "MCP disabled") }
+    var enabled by remember { mutableStateOf(preferences.getBoolean("mcpEnabled", false)) }
+    var port by remember { mutableStateOf(preferences.getInt("mcpPort", 8765).toString()) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        ListItem(
+            headlineContent = { Text("Çalışma durumu") },
+            supportingContent = { Text(if (enabled) "Etkin · localhost:$port üzerinde hazır" else "Devre dışı · MCP server çalışmıyor") },
+            leadingContent = { Icon(Icons.Outlined.Hub, contentDescription = null) }
         )
-        textFieldPreference(
-            key = "mcpPort",
-            defaultValue = 8765,
-            title = { Text("MCP server port") },
-            textToValue = { it.toIntOrNull()?.coerceIn(1024, 65535) ?: 8765 },
-            icon = { Icon(Icons.Outlined.SettingsEthernet, contentDescription = null) },
-            summary = { Text(it.toString()) }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("MCP server", Modifier.alignByBaseline())
+            Switch(checked = enabled, onCheckedChange = {
+                enabled = it
+                preferences.edit().putBoolean("mcpEnabled", it).apply()
+            })
+        }
+        OutlinedTextField(
+            value = port,
+            onValueChange = { value ->
+                if (value.all(Char::isDigit) && value.length <= 5) {
+                    port = value
+                    value.toIntOrNull()?.takeIf { it in 1024..65535 }?.let { preferences.edit().putInt("mcpPort", it).apply() }
+                }
+            },
+            label = { Text("MCP server port") },
+            leadingIcon = { Icon(Icons.Outlined.SettingsEthernet, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

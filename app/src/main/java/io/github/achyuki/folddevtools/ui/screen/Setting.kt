@@ -54,7 +54,7 @@ fun SettingScreen(navigator: NavController) {
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
                 if (showMcpSettings) {
-                    McpSettingsContent()
+                    item { McpSettingsContent() }
                 } else {
                     preference(
                         key = "mcpSettings",
