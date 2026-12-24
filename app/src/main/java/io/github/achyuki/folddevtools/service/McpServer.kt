@@ -25,9 +25,14 @@ class McpServer(private val host: String, private val port: Int, private val dev
     fun stop() { job?.cancel(); job = null }
     private suspend fun handle(socket: Socket) { socket.use { s ->
         val r = BufferedReader(InputStreamReader(s.getInputStream()))
-        val request = generateSequence { r.readLine() }.takeWhile { it.isNotEmpty() }.toList()
-        val body = request.firstOrNull { it.startsWith("{") } ?: "{}"
-        val out = dispatch(JSONObject(body))
+        val headers = mutableMapOf<String, String>()
+        var line: String?
+        do { line = r.readLine(); if (!line.isNullOrBlank() && line!!.contains(':')) { val p = line!!.indexOf(':'); headers[line!!.substring(0, p).lowercase()] = line!!.substring(p + 1).trim() } } while (!line.isNullOrEmpty())
+        val length = headers["content-length"]?.toIntOrNull() ?: 0
+        val body = CharArray(length); var read = 0
+        while (read < length) { val n = r.read(body, read, length - read); if (n <= 0) break; read += n }
+        if (read == 0) { s.getOutputStream().write("HTTP/1.1 202 Accepted\\r\\nContent-Length: 0\\r\\n\\r\\n".toByteArray()); return@use }
+        val out = dispatch(JSONObject(String(body, 0, read)))
         val bytes = out.toString().toByteArray()
         s.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
         s.getOutputStream().write(bytes); s.getOutputStream().flush()
