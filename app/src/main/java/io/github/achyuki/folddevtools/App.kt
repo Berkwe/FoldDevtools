@@ -32,8 +32,6 @@ class App : Application() {
         appContext = this
         @Suppress("DEPRECATION")
         preferences = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        preferences.registerOnSharedPreferenceChangeListener { _, _ -> io.github.achyuki.folddevtools.service.McpRuntime.restart() }
-        io.github.achyuki.folddevtools.service.McpRuntime.restart()
 
         if (BuildConfig.DEBUG) {
             StrictMode.setVmPolicy(
