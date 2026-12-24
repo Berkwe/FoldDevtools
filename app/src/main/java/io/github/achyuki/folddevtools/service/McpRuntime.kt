@@ -13,7 +13,7 @@ object McpRuntime {
         server?.stop(); server = null
         if (preferences.getBoolean("mcpEnabled", false)) {
             val port = preferences.getInt("mcpPort", 8765)
-            server = McpServer("0.0.0.0", port, preferences.getInt("bindport", 9223)).also { it.start(scope) }
+            server = runCatching { McpServer("0.0.0.0", port, preferences.getInt("bindport", 9223)).also { it.start(scope) } }.onFailure { server = null }.getOrNull()
         }
     }
     fun isRunning() = server != null
