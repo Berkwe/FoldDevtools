@@ -13,6 +13,8 @@ class McpServer(private val host: String, private val port: Int, private val dev
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var running = false
     private var serverSocket: ServerSocket? = null
+    private var selectedApp: String? = null
+    private var selectedPage: String? = null
     fun start(scopeIgnored: CoroutineScope = scope) {
         if (running) return
         val socket = ServerSocket()
@@ -39,7 +41,16 @@ class McpServer(private val host: String, private val port: Int, private val dev
         val response = dispatch(JSONObject(String(body,0,n))); respond(output,"200 OK","application/json",response.toString())
     }}
     private fun readLine(input: InputStream): String? { val b=ByteArrayOutputStream(); var c:Int; while (true) { c=input.read(); if(c<0)return if(b.size()==0)null else b.toString(); if(c==10) return b.toString(Charsets.UTF_8.name()).trimEnd('\r'); b.write(c) } }
-    private suspend fun dispatch(req: JSONObject): JSONObject { val id=req.opt("id"); val result=when(req.optString("method")){"initialize"->JSONObject().put("protocolVersion","2024-11-05").put("capabilities",JSONObject().put("tools",JSONObject())).put("serverInfo",JSONObject().put("name","FoldDevtools").put("version","1"));"tools/list"->JSONObject().put("tools",JSONArray(listOf(JSONObject().put("name","devtools_pages").put("description","List pages"),JSONObject().put("name","devtools_version").put("description","Read version"))));"tools/call"->call(req.optJSONObject("params")?:JSONObject());else->JSONObject()}; return JSONObject().put("jsonrpc","2.0").put("id",id).put("result",result) }
-    private suspend fun call(p: JSONObject): JSONObject { val c=DevtoolsClient("127.0.0.1",devtoolsPort); val text=when(p.optString("name")){"devtools_pages"->c.getPages().toString();"devtools_version"->c.getVersion().toString();else->"unknown tool"}; return JSONObject().put("content",JSONArray().put(JSONObject().put("type","text").put("text",text))) }
+    private suspend fun dispatch(req: JSONObject): JSONObject { val id=req.opt("id"); val result=when(req.optString("method")){"initialize"->JSONObject().put("protocolVersion","2024-11-05").put("capabilities",JSONObject().put("tools",JSONObject())).put("serverInfo",JSONObject().put("name","FoldDevtools").put("version","1"));"tools/list"->JSONObject().put("tools",JSONArray(listOf(
+            tool("devtools_apps", "List debuggable applications and browser targets"),
+            tool("devtools_pages", "List pages for the selected application", "app"),
+            tool("devtools_select_app", "Select an application", "app"),
+            tool("devtools_select_page", "Select a page for DevTools", "page"),
+            tool("devtools_page_info", "Read the selected page", ""),
+            tool("devtools_close_page", "Close a page", "page"),
+            tool("devtools_version", "Read Chrome DevTools Protocol version", "")
+        )));"tools/call"->call(req.optJSONObject("params")?:JSONObject());else->JSONObject()}; return JSONObject().put("jsonrpc","2.0").put("id",id).put("result",result) }
+    private fun tool(name: String, description: String, required: String): JSONObject = JSONObject().put("name", name).put("description", description).put("inputSchema", JSONObject().put("type", "object").put("properties", JSONObject().put(required, JSONObject().put("type", "string"))).put("required", if (required.isEmpty()) JSONArray() else JSONArray().put(required)))
+    private suspend fun call(p: JSONObject): JSONObject { val c=DevtoolsClient("127.0.0.1",devtoolsPort); val a=p.optJSONObject("arguments") ?: JSONObject(); val name=p.optString("name"); val text=when(name){"devtools_apps","devtools_pages"->c.getPages().toString();"devtools_select_app"->{selectedApp=a.optString("app"); "Selected app: $selectedApp"};"devtools_select_page"->{selectedPage=a.optString("page"); "Selected page: $selectedPage"};"devtools_page_info"->c.getPages().toString();"devtools_close_page"->c.closePage(a.optString("page")).toString();"devtools_version"->c.getVersion().toString();else->"unknown tool: $name"}; return JSONObject().put("content",JSONArray().put(JSONObject().put("type","text").put("text",text))) }
     private fun respond(o:OutputStream,status:String,type:String,body:String){val b=body.toByteArray();o.write("HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: ${b.size}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n".toByteArray());o.write(b);o.flush()}
 }
