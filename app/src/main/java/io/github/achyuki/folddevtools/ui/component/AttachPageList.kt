@@ -71,7 +71,7 @@ fun AttachPageList(navigator: NavController) {
                                 var entryPage = preferences.getString("entrypage", null) ?: "<AUTO>"
                                 var entryArg =
                                     getEntryArg(it.devtoolsFrontendUrl) ?: "devtools_app.html" to
-                                        "ws=" + it.webSocketDebuggerUrl.removePrefix("ws://").removePrefix("ws:\/\/")
+                                        "ws=" + it.webSocketDebuggerUrl.removePrefix("ws://").removePrefix("ws://")
                                 if (entryPage != "<AUTO>") {
                                     entryArg = entryArg.copy(first = "$entryPage.html")
                                 }
