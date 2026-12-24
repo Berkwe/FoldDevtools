@@ -42,7 +42,7 @@ class McpServer(private val host: String, private val port: Int, private val dev
     }}
     private fun readLine(input: InputStream): String? { val b=ByteArrayOutputStream(); var c:Int; while (true) { c=input.read(); if(c<0)return if(b.size()==0)null else b.toString(); if(c==10) return b.toString(Charsets.UTF_8.name()).trimEnd('\r'); b.write(c) } }
     private suspend fun dispatch(req: JSONObject): JSONObject { val id=req.opt("id"); val result=when(req.optString("method")){"initialize"->JSONObject().put("protocolVersion","2024-11-05").put("capabilities",JSONObject().put("tools",JSONObject())).put("serverInfo",JSONObject().put("name","FoldDevtools").put("version","1"));"tools/list"->JSONObject().put("tools",JSONArray(listOf(
-            tool("devtools_apps", "List debuggable applications and browser targets"),
+            tool("devtools_apps", "List debuggable applications and browser targets", ""),
             tool("devtools_pages", "List pages for the selected application", "app"),
             tool("devtools_select_app", "Select an application", "app"),
             tool("devtools_select_page", "Select a page for DevTools", "page"),
