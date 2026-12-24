@@ -71,17 +71,13 @@ fun AttachPageList(navigator: NavController) {
                                 var entryPage = preferences.getString("entrypage", null) ?: "<AUTO>"
                                 var entryArg =
                                     getEntryArg(it.devtoolsFrontendUrl) ?: "devtools_app.html" to
-                                        "ws=" + websocketTargetPath(it.webSocketDebuggerUrl)
+                                        "ws=" + it.webSocketDebuggerUrl.removePrefix("ws://").removePrefix("ws:\/\/")
                                 if (entryPage != "<AUTO>") {
                                     entryArg = entryArg.copy(first = "$entryPage.html")
                                 }
                                 if (it.type == "app") {
                                     // Stetho
                                     entryArg = entryArg.copy(second = "ws=127.0.0.1:$bindPort/inspector")
-                                } else {
-                                    // Chrome reports the target's original host/port. The frontend
-                                    // runs in this app, so route the socket through our local proxy.
-                                    entryArg = entryArg.copy(second = rewriteWebSocketTarget(entryArg.second, bindPort))
                                 }
                                 dbgUrl += "${entryArg.first}?${entryArg.second}"
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.dp
 import io.github.achyuki.folddevtools.preferences
+import io.github.achyuki.folddevtools.service.McpRuntime
 
 @Composable
 fun McpSettingsContent() {
@@ -38,6 +39,7 @@ fun McpSettingsContent() {
             Switch(checked = enabled, onCheckedChange = {
                 enabled = it
                 preferences.edit().putBoolean("mcpEnabled", it).apply()
+                runCatching { McpRuntime.restart() }
             })
         }
         OutlinedTextField(
@@ -45,7 +47,7 @@ fun McpSettingsContent() {
             onValueChange = { value ->
                 if (value.all(Char::isDigit) && value.length <= 5) {
                     port = value
-                    value.toIntOrNull()?.takeIf { it in 1024..65535 }?.let { preferences.edit().putInt("mcpPort", it).apply() }
+                    value.toIntOrNull()?.takeIf { it in 1024..65535 }?.let { preferences.edit().putInt("mcpPort", it).apply(); runCatching { McpRuntime.restart() } }
                 }
             },
             label = { Text("MCP server port") },
