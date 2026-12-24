@@ -47,22 +47,20 @@ fun SettingScreen(navigator: NavController) {
             WindowInsetsSides.Top + WindowInsetsSides.Horizontal
         )
     ) { innerPadding ->
-        ProvidePreferenceLocals {
+        if (showMcpSettings) {
+            McpSettingsContent()
+        } else ProvidePreferenceLocals {
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
                     .padding(innerPadding)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
-                if (showMcpSettings) {
-                    item { McpSettingsContent() }
-                } else {
-                    preference(
-                        key = "mcpSettings",
-                        title = { Text(text = "MCP server") },
-                        icon = { Icon(imageVector = Icons.Outlined.Hub, contentDescription = null) },
-                        summary = { Text(text = "Configure access, port and status") }
-                    ) { showMcpSettings = true }
-                }
+                preference(
+                    key = "mcpSettings",
+                    title = { Text(text = "MCP server") },
+                    icon = { Icon(imageVector = Icons.Outlined.Hub, contentDescription = null) },
+                    summary = { Text(text = "Configure access, port and status") }
+                ) { showMcpSettings = true }
                 switchPreference(
                     key = "rootmode",
                     defaultValue = true,

@@ -4,9 +4,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.SettingsEthernet
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.dp
 import io.github.achyuki.folddevtools.preferences
 
@@ -14,11 +18,19 @@ import io.github.achyuki.folddevtools.preferences
 fun McpSettingsContent() {
     var enabled by remember { mutableStateOf(preferences.getBoolean("mcpEnabled", false)) }
     var port by remember { mutableStateOf(preferences.getInt("mcpPort", 8765).toString()) }
+    val clipboard = LocalClipboardManager.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         ListItem(
             headlineContent = { Text("Çalışma durumu") },
             supportingContent = { Text(if (enabled) "Etkin · localhost:$port üzerinde hazır" else "Devre dışı · MCP server çalışmıyor") },
             leadingContent = { Icon(Icons.Outlined.Hub, contentDescription = null) }
+        )
+        val url = "http://127.0.0.1:$port/mcp"
+        ListItem(
+            headlineContent = { Text("MCP adresi") },
+            supportingContent = { Text(url) },
+            leadingContent = { Icon(Icons.Outlined.Link, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth().clickable { clipboard.setText(AnnotatedString(url)) }
         )
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
