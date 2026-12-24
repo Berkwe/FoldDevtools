@@ -11,6 +11,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
+      - name: Download DevTools frontend
+        run: |
+          mkdir -p app/src/main/assets/devtools-frontend
+          curl -L 'https://github.com/achyuki/FoldDevtools/releases/download/68b9df7/devtools-frontend-7a7e5bd1dd1ff9162be8627674ec531c76818f45.zip' -o /tmp/devtools.zip
+          unzip -q /tmp/devtools.zip -d app/src/main/assets/devtools-frontend
       - name: Install Android SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)
