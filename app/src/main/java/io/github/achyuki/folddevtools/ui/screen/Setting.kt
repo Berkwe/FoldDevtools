@@ -30,10 +30,11 @@ fun SettingScreen(navigator: NavController) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    var showMcpSettings by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
-            TopBar(navigator, scrollBehavior)
+            TopBar(navigator, scrollBehavior, if (showMcpSettings) "MCP server" else null)
         },
         snackbarHost = {
             SnackbarHost(
@@ -52,21 +53,16 @@ fun SettingScreen(navigator: NavController) {
                     .padding(innerPadding)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
-                switchPreference(
-                    key = "mcpEnabled",
-                    defaultValue = false,
-                    title = { Text(text = "MCP server") },
-                    icon = { Icon(imageVector = Icons.Outlined.Hub, contentDescription = null) },
-                    summary = { Text(text = if (it) "Expose DevTools tools to a local MCP client" else "MCP disabled") }
-                )
-                textFieldPreference(
-                    key = "mcpPort",
-                    defaultValue = 8765,
-                    title = { Text(text = "MCP server port") },
-                    textToValue = { it.toIntOrNull()?.coerceIn(1024, 65535) ?: 8765 },
-                    icon = { Icon(imageVector = Icons.Outlined.SettingsEthernet, contentDescription = null) },
-                    summary = { Text(text = it.toString()) }
-                )
+                if (showMcpSettings) {
+                    McpSettingsContent()
+                } else {
+                    preference(
+                        key = "mcpSettings",
+                        title = { Text(text = "MCP server") },
+                        icon = { Icon(imageVector = Icons.Outlined.Hub, contentDescription = null) },
+                        summary = { Text(text = "Configure access, port and status") }
+                    ) { showMcpSettings = true }
+                }
                 switchPreference(
                     key = "rootmode",
                     defaultValue = true,
@@ -182,9 +178,9 @@ fun SettingScreen(navigator: NavController) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopBar(navigator: NavController, scrollBehavior: TopAppBarScrollBehavior) {
+private fun TopBar(navigator: NavController, scrollBehavior: TopAppBarScrollBehavior, subtitle: String?) {
     TopAppBar(
-        title = { Text(stringResource(R.string.settings)) },
+        title = { Text(subtitle ?: stringResource(R.string.settings)) },
         navigationIcon = {
             IconButton(
                 onClick = dropUnlessResumed {
