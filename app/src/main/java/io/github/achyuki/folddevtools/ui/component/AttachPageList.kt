@@ -71,13 +71,17 @@ fun AttachPageList(navigator: NavController) {
                                 var entryPage = preferences.getString("entrypage", null) ?: "<AUTO>"
                                 var entryArg =
                                     getEntryArg(it.devtoolsFrontendUrl) ?: "devtools_app.html" to
-                                        "ws=" + it.webSocketDebuggerUrl.removePrefix("ws://").removePrefix("ws:\\/\\/")
+                                        "ws=" + websocketTargetPath(it.webSocketDebuggerUrl)
                                 if (entryPage != "<AUTO>") {
                                     entryArg = entryArg.copy(first = "$entryPage.html")
                                 }
                                 if (it.type == "app") {
                                     // Stetho
                                     entryArg = entryArg.copy(second = "ws=127.0.0.1:$bindPort/inspector")
+                                } else {
+                                    // Chrome reports the target's original host/port. The frontend
+                                    // runs in this app, so route the socket through our local proxy.
+                                    entryArg = entryArg.copy(second = rewriteWebSocketTarget(entryArg.second, bindPort))
                                 }
                                 dbgUrl += "${entryArg.first}?${entryArg.second}"
 
@@ -330,6 +334,27 @@ fun AttachPageItem(pageInfo: PageInfo, devtoolsClient: DevtoolsClient, onClick: 
                 }
             }
         }
+    }
+}
+
+private fun websocketTargetPath(urlStr: String): String {
+    val value = urlStr.trim().replace("\\\\/", "/")
+    return try {
+        val uri = URI(if (value.startsWith("ws://") || value.startsWith("wss://")) value else "ws://$value")
+        val path = uri.rawPath.orEmpty()
+        if (path.isEmpty()) uri.authority else uri.authority + path + uri.rawQuery?.let { "?$it" }.orEmpty()
+    } catch (_: Exception) {
+        value.removePrefix("ws://").removePrefix("wss://")
+    }
+}
+
+/** Replace the target authority in a frontend ws query with this app's proxy. */
+private fun rewriteWebSocketTarget(query: String, bindPort: Int): String {
+    return query.split('&').joinToString("&") { parameter ->
+        if (!parameter.startsWith("ws=")) return@joinToString parameter
+        val target = parameter.substringAfter('=').let(::websocketTargetPath)
+        val path = target.substringAfter('/', "")
+        "ws=127.0.0.1:$bindPort" + if (path.isEmpty()) "" else "/$path"
     }
 }
 
