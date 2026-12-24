@@ -74,6 +74,9 @@ fun AttachPageList(navigator: NavController) {
                                         "ws=" + it.webSocketDebuggerUrl.removePrefix("ws://").removePrefix("ws://")
                                 if (entryPage != "<AUTO>") {
                                     entryArg = entryArg.copy(first = "$entryPage.html")
+                                } else if (entryArg.first == "inspector.html") {
+                                    // inspector.html is not shipped by newer DevTools frontend builds.
+                                    entryArg = entryArg.copy(first = "devtools_app.html")
                                 }
                                 if (it.type == "app") {
                                     // Stetho
