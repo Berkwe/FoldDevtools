@@ -53,6 +53,21 @@ fun SettingScreen(navigator: NavController) {
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
                 switchPreference(
+                    key = "mcpEnabled",
+                    defaultValue = false,
+                    title = { Text(text = "MCP server") },
+                    icon = { Icon(imageVector = Icons.Outlined.Hub, contentDescription = null) },
+                    summary = { Text(text = if (it) "Expose DevTools tools to a local MCP client" else "MCP disabled") }
+                )
+                textFieldPreference(
+                    key = "mcpPort",
+                    defaultValue = 8765,
+                    title = { Text(text = "MCP server port") },
+                    textToValue = { it.toIntOrNull()?.coerceIn(1024, 65535) ?: 8765 },
+                    icon = { Icon(imageVector = Icons.Outlined.SettingsEthernet, contentDescription = null) },
+                    summary = { Text(text = it.toString()) }
+                )
+                switchPreference(
                     key = "rootmode",
                     defaultValue = true,
                     title = { Text(text = "Root mode") },
