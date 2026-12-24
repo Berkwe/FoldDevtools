@@ -32,9 +32,9 @@ class McpServer(private val host: String, private val port: Int, private val dev
         val input = BufferedInputStream(socket.getInputStream()); val output = socket.getOutputStream()
         val headers = mutableMapOf<String,String>(); val first = readLine(input) ?: return
         var line: String?; do { line = readLine(input); if (!line.isNullOrBlank() && line!!.contains(':')) { val p=line!!.indexOf(':'); headers[line!!.substring(0,p).lowercase()] = line!!.substring(p+1).trim() } } while (!line.isNullOrEmpty())
+        if (first.startsWith("GET")) { respond(output, "200 OK", "text/plain", "FoldDevtools MCP server"); return }
         val length = headers["content-length"]?.toIntOrNull() ?: 0; val body = ByteArray(length); var n=0
         while (n < length) { val r=input.read(body,n,length-n); if (r<0) break; n+=r }
-        if (first.startsWith("GET")) { respond(output, "200 OK", "text/plain", "FoldDevtools MCP server") ; return }
         if (n == 0) { respond(output,"202 Accepted","application/json",""); return }
         val response = dispatch(JSONObject(String(body,0,n))); respond(output,"200 OK","application/json",response.toString())
     }}
